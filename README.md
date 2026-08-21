@@ -1,5 +1,7 @@
 # SmallTalk
 
+**Live demo: https://ferodriguezcdai.github.io/smalltalk/**
+
 A mobile web prototype for practising Australian English small talk. A session
 shows one conversation topic, gives you 45 seconds to speak, then returns
 supportive feedback on grammar, vocabulary and natural Australian phrasing.
@@ -36,6 +38,17 @@ This builds the app, drives the whole flow in a phone-sized browser, and writes:
 - `media/smalltalk-flow.mp4` — the full walkthrough
 - `media/screens/*.png` — one screenshot per state, plus `mobile-*.png` captured
   below the 480px breakpoint to check the full-bleed layout
+
+## Deploying
+
+The app is published to GitHub Pages from the `gh-pages` branch:
+
+```bash
+npm run deploy
+```
+
+That builds with the `/smalltalk/` base path and force-pushes `dist/` to
+`gh-pages`. Only that branch is served; `main` holds the source.
 
 ## The flow
 
