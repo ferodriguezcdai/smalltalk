@@ -93,7 +93,7 @@ function Home({ onStart }) {
     <section className="screen screen--light screen--center" data-screen="home">
       <div className="home">
         <p className="wordmark">SmallTalk</p>
-        <h1 className="home__headline">Practise Australian English small talk.</h1>
+        <h1 className="home__headline">Practise Everyday English</h1>
         <p className="home__sub">Speak for 45 seconds. Get kind, useful feedback.</p>
       </div>
       <footer className="screen__footer">
