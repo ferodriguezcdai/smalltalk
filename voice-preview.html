@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmallTalk — voice options</title>
+    <style>
+      :root {
+        --body: #f7f8fb;
+        --surface: #ffffff;
+        --ink: #2e3849;
+        --muted: #5a6881;
+        --brand-accent: #e60278;
+        --form-accent: #1e47a9;
+        --hairline: #d2d7df;
+        --neutral-soft: #f3f5f7;
+        --caution-light: #fef8de;
+        --font: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont,
+          'Segoe UI', Roboto, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 32px 20px 64px;
+        background: var(--body);
+        color: var(--ink);
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        max-width: 620px;
+        margin: 0 auto;
+      }
+
+      .badge {
+        display: inline-block;
+        margin: 0 0 8px;
+        color: var(--brand-accent);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      .lede {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.45;
+      }
+
+      .phrase {
+        margin: 0 0 24px;
+        padding: 14px 16px;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-left: 4px solid var(--brand-accent);
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .card {
+        margin: 0 0 12px;
+        padding: 18px;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: 8px;
+      }
+
+      .card__top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .tag {
+        flex: 0 0 auto;
+        padding: 5px 10px;
+        background: var(--neutral-soft);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .why {
+        margin: 8px 0 14px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 999px;
+        height: 44px;
+        padding: 0 22px;
+        font-weight: 600;
+        border: none;
+        transition: opacity 120ms ease;
+      }
+
+      button:active {
+        opacity: 0.8;
+      }
+
+      .btn--play {
+        background: var(--brand-accent);
+        color: #fff;
+      }
+
+      .btn--ghost {
+        background: transparent;
+        color: var(--form-accent);
+        border: 1.5px solid var(--form-accent);
+      }
+
+      .status {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .missing {
+        background: var(--caution-light);
+        border-color: #f0dca8;
+      }
+
+      .missing .btn--play {
+        background: var(--neutral-soft);
+        color: var(--muted);
+        cursor: not-allowed;
+      }
+
+      .note {
+        margin: 24px 0 0;
+        padding: 16px 18px;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .note strong {
+        color: var(--ink);
+      }
+
+      .note code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="badge">Review</p>
+      <h1>Which voice reads the question?</h1>
+      <p class="lede">
+        All three use the same phrase and the same slowed rate the app uses now
+        (0.6). Listen, then tell me which option to wire in.
+      </p>
+      <p class="phrase" id="phrase"></p>
+
+      <section class="card" data-option="karen">
+        <div class="card__top">
+          <h2>Option 1 — Karen</h2>
+          <span class="tag">Woman · Australian</span>
+        </div>
+        <p class="why">
+          The only true Australian voice on this machine. Steady and warm, and it
+          matches the Australian phrasing the feedback teaches.
+        </p>
+        <div class="row">
+          <button class="btn--play" type="button">Play</button>
+          <span class="status"></span>
+        </div>
+      </section>
+
+      <section class="card" data-option="samantha">
+        <div class="card__top">
+          <h2>Option 2 — Samantha</h2>
+          <span class="tag">Woman · American</span>
+        </div>
+        <p class="why">
+          The clearest and friendliest voice available. Easiest to follow for a
+          learner, but the accent is American, not Australian.
+        </p>
+        <div class="row">
+          <button class="btn--play" type="button">Play</button>
+          <span class="status"></span>
+        </div>
+      </section>
+
+      <section class="card" data-option="daniel">
+        <div class="card__top">
+          <h2>Option 3 — Daniel</h2>
+          <span class="tag">Man · British</span>
+        </div>
+        <p class="why">
+          Confident and calm without sounding stern. The closest male voice to
+          Australian you have installed.
+        </p>
+        <div class="row">
+          <button class="btn--play" type="button">Play</button>
+          <span class="status"></span>
+        </div>
+      </section>
+
+      <button class="btn--ghost" id="stop" type="button">Stop</button>
+
+      <p class="note" id="note"></p>
+    </main>
+
+    <script type="module">
+      const PHRASE = 'What does your ideal day off look like?'
+      const RATE = 0.6
+
+      // Same three candidates, in preference order, with the exact voice names
+      // macOS exposes.
+      const OPTIONS = {
+        karen: { name: 'Karen', lang: 'en-AU' },
+        samantha: { name: 'Samantha', lang: 'en-US' },
+        daniel: { name: 'Daniel', lang: 'en-GB' },
+      }
+
+      document.getElementById('phrase').textContent = `“${PHRASE}”`
+
+      const synth = window.speechSynthesis
+      let held
+
+      function voiceFor(option) {
+        return synth
+          .getVoices()
+          .find((v) => v.name === option.name && v.lang === option.lang)
+      }
+
+      function play(option) {
+        const voice = voiceFor(option)
+        if (!voice) return false
+        synth.cancel()
+        const utterance = new SpeechSynthesisUtterance(PHRASE)
+        utterance.voice = voice
+        utterance.lang = voice.lang
+        utterance.rate = RATE
+        held = utterance
+        synth.speak(utterance)
+        return true
+      }
+
+      function wire() {
+        for (const [key, option] of Object.entries(OPTIONS)) {
+          const card = document.querySelector(`[data-option="${key}"]`)
+          const button = card.querySelector('.btn--play')
+          const status = card.querySelector('.status')
+          const voice = voiceFor(option)
+
+          if (!voice) {
+            card.classList.add('missing')
+            button.disabled = true
+            status.textContent = `${option.name} is not installed on this device`
+            continue
+          }
+
+          status.textContent = `${voice.name} · ${voice.lang} · rate ${RATE}`
+          button.addEventListener('click', () => play(option))
+        }
+
+        const installed = Object.values(OPTIONS).filter(voiceFor).length
+        const au = synth
+          .getVoices()
+          .filter((v) => v.lang === 'en-AU')
+          .map((v) => v.name)
+
+        document.getElementById('note').innerHTML = `
+          <strong>${installed} of 3 options available here.</strong>
+          Australian voices installed: ${au.length ? au.join(', ') : 'none'}.
+          Voices are supplied by the device, not the app, so whichever option you
+          pick becomes a <em>preference order</em> and the app falls back if it is
+          missing. To add an Australian male voice, install <code>Lee</code> via
+          System Settings → Accessibility → Spoken Content → System Voice → Manage
+          Voices.
+        `
+      }
+
+      document.getElementById('stop').addEventListener('click', () => {
+        held = undefined
+        synth.cancel()
+      })
+
+      if (synth.getVoices().length > 0) wire()
+      else synth.addEventListener('voiceschanged', wire, { once: true })
+    </script>
+  </body>
+</html>
