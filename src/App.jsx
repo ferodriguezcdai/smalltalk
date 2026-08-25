@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { TOPICS } from './data.js'
+import {
+  ALL_TOPICS,
+  CATEGORIES,
+  TOPICS,
+  pickTopic,
+  topicsForCategory,
+  REPORTS_SUMMARY,
+  RECENT_SESSIONS,
+  PROFILE,
+  PROFILE_SETTINGS,
+} from './data.js'
 
 const PREP_SECONDS = 20
 const RECORD_SECONDS = 45
@@ -129,9 +139,10 @@ function StatusBar({ tone }) {
   )
 }
 
-function Home({ onStart }) {
+function Home({ selectedCategory, onSelectCategory, onStart }) {
+  const options = [ALL_TOPICS, ...CATEGORIES]
   return (
-    <section className="screen screen--light screen--center" data-screen="home">
+    <section className="screen screen--light screen--center screen--with-tabbar" data-screen="home">
       <div className="home">
         <span className="home__icon" aria-hidden="true">
           <svg viewBox="0 0 48 48">
@@ -147,6 +158,22 @@ function Home({ onStart }) {
         <p className="wordmark">SmallTalk</p>
         <h1 className="home__headline">Practise Everyday English</h1>
         <p className="home__sub">Speak for 45 seconds. Get kind, useful feedback.</p>
+        <div className="home__categories">
+          <p className="home__categories-label">Explore a topic</p>
+          <div className="home__categories-chips" role="group" aria-label="Topic category">
+            {options.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={`category-chip${selectedCategory === category ? ' category-chip--selected' : ''}`}
+                aria-pressed={selectedCategory === category}
+                onClick={() => onSelectCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <footer className="screen__footer">
         <button type="button" className="btn btn--primary" onClick={onStart}>
@@ -158,7 +185,7 @@ function Home({ onStart }) {
   )
 }
 
-function Prompt({ topic, muted, onToggleMute, onReady, onNewTopic }) {
+function Prompt({ topic, muted, canPickNewTopic, onToggleMute, onReady, onNewTopic }) {
   const remaining = useCountdown(PREP_SECONDS, true, onReady)
   return (
     <section className="screen screen--light" data-screen="prompt">
@@ -216,9 +243,11 @@ function Prompt({ topic, muted, onToggleMute, onReady, onNewTopic }) {
         >
           I&rsquo;m ready
         </button>
-        <button type="button" className="btn btn--link" onClick={onNewTopic}>
-          New topic
-        </button>
+        {canPickNewTopic && (
+          <button type="button" className="btn btn--link" onClick={onNewTopic}>
+            New topic
+          </button>
+        )}
       </footer>
     </section>
   )
@@ -296,10 +325,10 @@ function Processing({ onDone }) {
   )
 }
 
-function Feedback({ topic, onTryAgain, onNewTopic }) {
+function Feedback({ topic, canPickNewTopic, onTryAgain, onNewTopic }) {
   const { strengths, improvements, vocabulary, modelAnswer } = topic.feedback
   return (
-    <section className="screen screen--feedback screen--scroll" data-screen="feedback">
+    <section className="screen screen--feedback screen--scroll screen--with-tabbar" data-screen="feedback">
       <div className="feedback">
         <header className="listing">
           <p className="listing__badge">Feedback</p>
@@ -345,26 +374,176 @@ function Feedback({ topic, onTryAgain, onNewTopic }) {
           <p className="listing-card__body">{modelAnswer}</p>
         </section>
       </div>
-      <footer className="screen__footer screen__footer--row">
+      <footer
+        className={`screen__footer${canPickNewTopic ? ' screen__footer--row' : ''}`}
+      >
         <button type="button" className="btn btn--primary" onClick={onTryAgain}>
           Try again
         </button>
-        <button type="button" className="btn btn--outline" onClick={onNewTopic}>
-          New topic
-        </button>
+        {canPickNewTopic && (
+          <button type="button" className="btn btn--outline" onClick={onNewTopic}>
+            New topic
+          </button>
+        )}
       </footer>
     </section>
   )
 }
 
+const TABS = [
+  { id: 'smalltalk', label: 'Small Talk' },
+  { id: 'reports', label: 'Reports' },
+  { id: 'profile', label: 'Profile' },
+]
+
+function TabIcon({ id }) {
+  if (id === 'smalltalk') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M5 4.5h14a3.5 3.5 0 0 1 3.5 3.5v7.5a3.5 3.5 0 0 1-3.5 3.5H11.3L6.5 20.5V18.5H5A3.5 3.5 0 0 1 1.5 15V8A3.5 3.5 0 0 1 5 4.5Z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <circle cx="8.5" cy="11.5" r="1" fill="currentColor" />
+        <circle cx="12" cy="11.5" r="1" fill="currentColor" />
+        <circle cx="15.5" cy="11.5" r="1" fill="currentColor" />
+      </svg>
+    )
+  }
+  if (id === 'reports') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M5 19V5M9 19V11M13 19V8M17 19V14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle
+        cx="12"
+        cy="9"
+        r="3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <path
+        d="M6.5 19.5c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function TabBar({ activeTab, onSelect }) {
+  return (
+    <nav className="tabbar" aria-label="Main">
+      {TABS.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          className={`tabbar__item${activeTab === tab.id ? ' tabbar__item--active' : ''}`}
+          aria-current={activeTab === tab.id ? 'page' : undefined}
+          onClick={() => onSelect(tab.id)}
+        >
+          <span className="tabbar__icon">
+            <TabIcon id={tab.id} />
+          </span>
+          <span className="tabbar__label">{tab.label}</span>
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+function Reports() {
+  return (
+    <section className="screen screen--light screen--scroll screen--with-tabbar" data-screen="reports">
+      <div className="reports">
+        <header className="listing">
+          <h1 className="reports__title">Reports</h1>
+          <p className="reports__sub">Your practice at a glance</p>
+        </header>
+
+        <div className="reports__stats">
+          <article className="stat-card">
+            <p className="stat-card__value">{REPORTS_SUMMARY.sessionsThisWeek}</p>
+            <p className="stat-card__label">Sessions this week</p>
+          </article>
+          <article className="stat-card">
+            <p className="stat-card__value">{REPORTS_SUMMARY.streak}</p>
+            <p className="stat-card__label">Day streak</p>
+          </article>
+          <article className="stat-card">
+            <p className="stat-card__value">{REPORTS_SUMMARY.minutes}</p>
+            <p className="stat-card__label">Minutes practised</p>
+          </article>
+        </div>
+
+        <h2 className="listing-heading">Recent sessions</h2>
+        {RECENT_SESSIONS.map((session) => (
+          <article key={session.topicId} className="listing-card session-card">
+            <p className="session-card__meta">
+              {session.category} <span aria-hidden="true">·</span> {session.when}
+            </p>
+            <p className="session-card__question">{session.question}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Profile() {
+  return (
+    <section className="screen screen--light screen--scroll screen--with-tabbar" data-screen="profile">
+      <div className="profile">
+        <header className="profile__header">
+          <span className="profile__avatar" aria-hidden="true">
+            {PROFILE.initials}
+          </span>
+          <h1 className="profile__name">{PROFILE.name}</h1>
+          <p className="profile__goal">{PROFILE.goal}</p>
+        </header>
+
+        <h2 className="listing-heading">Settings</h2>
+        <ul className="settings-list">
+          {PROFILE_SETTINGS.map((item) => (
+            <li key={item.id}>
+              <div className="settings-row">
+                <span className="settings-row__label">{item.label}</span>
+                <span className="settings-row__note">{item.note}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 export default function App() {
+  const [activeTab, setActiveTab] = useState('smalltalk')
   const [phase, setPhase] = useState('home')
-  const [topicIndex, setTopicIndex] = useState(0)
+  const [selectedCategory, setSelectedCategory] = useState(ALL_TOPICS)
+  const [topic, setTopic] = useState(TOPICS[0])
+  const [sequentialIndex, setSequentialIndex] = useState(0)
   // Held here so muting survives moving between topics, which remounts Prompt.
   const [muted, setMuted] = useState(false)
-  const topic = TOPICS[topicIndex]
 
-  const nextIndex = (topicIndex + 1) % TOPICS.length
+  const canPickNewTopic = topicsForCategory(selectedCategory).length > 1
 
   const speakQuestion = useCallback(
     (question) => {
@@ -373,14 +552,37 @@ export default function App() {
     [muted],
   )
 
+  const startPractice = useCallback(() => {
+    const { topic: picked, nextIndex } = pickTopic(selectedCategory, { sequentialIndex })
+    setTopic(picked)
+    if (selectedCategory === ALL_TOPICS) setSequentialIndex(nextIndex)
+    speakQuestion(picked.question)
+    setPhase('prompt')
+  }, [selectedCategory, sequentialIndex, speakQuestion])
+
   const nextTopic = useCallback(() => {
-    setTopicIndex(nextIndex)
-    speakQuestion(TOPICS[nextIndex].question)
-  }, [nextIndex, speakQuestion])
+    const { topic: picked, nextIndex } = pickTopic(selectedCategory, {
+      excludeId: topic.id,
+      sequentialIndex,
+    })
+    setTopic(picked)
+    if (selectedCategory === ALL_TOPICS) setSequentialIndex(nextIndex)
+    speakQuestion(picked.question)
+  }, [selectedCategory, sequentialIndex, speakQuestion, topic.id])
 
   const toggleMute = useCallback(() => setMuted((current) => !current), [])
 
+  const selectTab = useCallback((tab) => {
+    setActiveTab(tab)
+    if (tab === 'smalltalk') {
+      stopSpeaking()
+      setPhase('home')
+    }
+  }, [])
+
   const dark = phase === 'recording' || phase === 'processing'
+  const showTabBar =
+    activeTab !== 'smalltalk' || phase === 'home' || phase === 'feedback'
 
   useEffect(() => {
     const synth = window.speechSynthesis
@@ -399,41 +601,49 @@ export default function App() {
     <main className="stage">
       <div className={`device${dark ? ' device--dark' : ''}`}>
         <StatusBar tone={dark ? 'dark' : 'light'} />
-        {phase === 'home' && (
-          <Home
-            onStart={() => {
-              speakQuestion(topic.question)
-              setPhase('prompt')
-            }}
-          />
-        )}
-        {phase === 'prompt' && (
-          <Prompt
-            key={topic.id}
-            topic={topic}
-            muted={muted}
-            onToggleMute={toggleMute}
-            onReady={() => {
-              stopSpeaking()
-              setPhase('recording')
-            }}
-            onNewTopic={nextTopic}
-          />
-        )}
-        {phase === 'recording' && (
-          <Recording topic={topic} onFinish={() => setPhase('processing')} />
-        )}
-        {phase === 'processing' && <Processing onDone={() => setPhase('feedback')} />}
-        {phase === 'feedback' && (
-          <Feedback
-            topic={topic}
-            onTryAgain={() => setPhase('recording')}
-            onNewTopic={() => {
-              nextTopic()
-              setPhase('prompt')
-            }}
-          />
-        )}
+        <div className="device__content">
+          {activeTab === 'reports' && <Reports />}
+          {activeTab === 'profile' && <Profile />}
+          {activeTab === 'smalltalk' && phase === 'home' && (
+            <Home
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+              onStart={startPractice}
+            />
+          )}
+          {activeTab === 'smalltalk' && phase === 'prompt' && (
+            <Prompt
+              key={topic.id}
+              topic={topic}
+              muted={muted}
+              canPickNewTopic={canPickNewTopic}
+              onToggleMute={toggleMute}
+              onReady={() => {
+                stopSpeaking()
+                setPhase('recording')
+              }}
+              onNewTopic={nextTopic}
+            />
+          )}
+          {activeTab === 'smalltalk' && phase === 'recording' && (
+            <Recording topic={topic} onFinish={() => setPhase('processing')} />
+          )}
+          {activeTab === 'smalltalk' && phase === 'processing' && (
+            <Processing onDone={() => setPhase('feedback')} />
+          )}
+          {activeTab === 'smalltalk' && phase === 'feedback' && (
+            <Feedback
+              topic={topic}
+              canPickNewTopic={canPickNewTopic}
+              onTryAgain={() => setPhase('recording')}
+              onNewTopic={() => {
+                nextTopic()
+                setPhase('prompt')
+              }}
+            />
+          )}
+        </div>
+        {showTabBar && <TabBar activeTab={activeTab} onSelect={selectTab} />}
       </div>
     </main>
   )

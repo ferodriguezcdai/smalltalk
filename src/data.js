@@ -159,3 +159,68 @@ export const TOPICS = [
     },
   },
 ]
+
+export const ALL_TOPICS = 'All topics'
+
+export const CATEGORIES = [...new Set(TOPICS.map((t) => t.category))].sort()
+
+export function topicsForCategory(category) {
+  if (category === ALL_TOPICS) return TOPICS
+  return TOPICS.filter((t) => t.category === category)
+}
+
+export function pickTopic(category, { excludeId, sequentialIndex = 0 } = {}) {
+  const pool = topicsForCategory(category)
+  if (category === ALL_TOPICS) {
+    const idx = sequentialIndex % pool.length
+    return { topic: pool[idx], nextIndex: idx + 1 }
+  }
+  const candidates = excludeId ? pool.filter((t) => t.id !== excludeId) : pool
+  const pick = candidates[Math.floor(Math.random() * candidates.length)] ?? pool[0]
+  return { topic: pick }
+}
+
+export const REPORTS_SUMMARY = {
+  sessionsThisWeek: 3,
+  streak: 5,
+  minutes: 12,
+}
+
+export const RECENT_SESSIONS = [
+  {
+    topicId: 'work-week',
+    question: 'How has your week at work been going?',
+    category: 'Work',
+    when: 'Today',
+  },
+  {
+    topicId: 'weekend',
+    question: 'What did you get up to on the weekend?',
+    category: 'Everyday',
+    when: 'Yesterday',
+  },
+  {
+    topicId: 'tv-shows',
+    question: 'What are your top three TV shows right now?',
+    category: 'Entertainment',
+    when: '3 days ago',
+  },
+  {
+    topicId: 'day-off',
+    question: 'What does your ideal day off look like?',
+    category: 'Everyday',
+    when: 'Last week',
+  },
+]
+
+export const PROFILE = {
+  name: 'Fernanda Miranda',
+  initials: 'FM',
+  goal: 'Practising for work meetings',
+}
+
+export const PROFILE_SETTINGS = [
+  { id: 'notifications', label: 'Practice reminders', note: 'Coming soon' },
+  { id: 'accent', label: 'Accent preference', note: 'Australian English' },
+  { id: 'account', label: 'Account & sign-in', note: 'Coming soon' },
+]
